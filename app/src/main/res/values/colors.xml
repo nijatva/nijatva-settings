@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nijatva tokens 1.2.0 · AMOLED defaults. Light/dark are applied at runtime. -->
+<resources>
+    <color name="nj_bg">#000000</color>
+    <color name="nj_surface">#0E0E0E</color>
+    <color name="nj_surface_container">#161616</color>
+    <color name="nj_surface_high">#1F1F1F</color>
+    <color name="nj_outline">#242424</color>
+    <color name="nj_text">#F2F2F2</color>
+    <color name="nj_text_muted">#9E9E9E</color>
+    <color name="nj_accent">#C2664B</color>
+    <color name="nj_ok">#4CAF7D</color>
+    <color name="nj_warn">#E0A030</color>
+    <color name="nj_danger">#D9534F</color>
+</resources>

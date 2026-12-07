@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One base theme; colours are applied at runtime so the theme switch is instant. -->
+    <style name="Theme.Nijatva" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nj_bg</item>
+        <item name="android:statusBarColor">@color/nj_bg</item>
+        <item name="android:navigationBarColor">@color/nj_bg</item>
+        <item name="android:colorAccent">@color/nj_accent</item>
+    </style>
+</resources>

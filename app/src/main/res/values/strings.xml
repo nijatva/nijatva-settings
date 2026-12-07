@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nijatva Settings</string>
+    <string name="search_hint">Settings dhoondo</string>
+    <string name="section_nijatva">Nijatva</string>
+    <string name="section_android">Android</string>
+    <string name="proto_note">Android wale rows asli system settings kholte hain. Nijatva wale rows is app ki settings hain.</string>
+</resources>
