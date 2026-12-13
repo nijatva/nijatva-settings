@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class Screen(val title: String) {
     HOME("Settings"),
+    APPS("Nijatva apps"),
     APPEARANCE("Appearance"),
     DEFAULTS("Default apps"),
     PRIVACY("Privacy"),
@@ -79,6 +80,7 @@ private fun SettingsRoot() {
         ) {
             when (screen) {
                 Screen.HOME -> HomeScreen(themeTick) { screen = it }
+                Screen.APPS -> AppsScreen()
                 Screen.APPEARANCE -> AppearanceScreen(themeTick) { themeTick++ }
                 Screen.DEFAULTS -> DefaultsScreen()
                 Screen.PRIVACY -> PrivacyScreen()
@@ -139,6 +141,13 @@ private fun HomeScreen(tick: Int, go: (Screen) -> Unit) {
 
     SectionLabel("Nijatva")
     SettingCard {
+        SettingRow(
+            R.drawable.ic_grid,
+            "Nijatva apps",
+            "Every suite app on this phone, and its version",
+            "${installedNijatva(ctx).size}",
+        ) { go(Screen.APPS) }
+        Divider()
         SettingRow(R.drawable.ic_sun, "Appearance", "Theme, accent, icons", theme) { go(Screen.APPEARANCE) }
         Divider()
         SettingRow(R.drawable.ic_grid, "Default apps", "Home, browser, dialer, SMS", "$roles/4") { go(Screen.DEFAULTS) }
