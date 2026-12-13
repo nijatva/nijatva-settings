@@ -14,10 +14,13 @@ import androidx.compose.ui.platform.LocalContext
  * screen. No screen writes a colour of its own.
  */
 data class Palette(
-    val bg: Long, val surface: Long, val surfaceContainer: Long, val outline: Long,
-    val text: Long, val muted: Long, val accent: Long,
+    // Int, not Long: setTextColor, setBackgroundColor and GradientDrawable.setColor all take an
+    // Int, and every screen passes these fields straight in. Declaring them Long made Ui.kt fail
+    // to compile in eighteen places at once.
+    val bg: Int, val surface: Int, val surfaceContainer: Int, val outline: Int,
+    val text: Int, val muted: Int, val accent: Int,
 ) {
-    fun color(v: Long) = Color(v.toInt())
+    fun color(v: Int) = Color(v)
 }
 
 object Theme {
@@ -39,20 +42,20 @@ object Theme {
      * Every accent clears 4.5:1 against both AMOLED black and white — that is why the light
      * value is a darker twin, not the same hex.
      */
-    fun accentColor(c: Context): Long {
+    fun accentColor(c: Context): Int {
         val light = theme(c) == "light"
         return when (accent(c)) {
-            "haldi" -> if (light) 0xFF8A5A00 else 0xFFE5A93C
-            "indigo" -> if (light) 0xFF3B54C4 else 0xFF6C86FF
-            "forest" -> if (light) 0xFF1F7A4C else 0xFF45B376
-            else -> if (light) 0xFFA8492F else 0xFFC2664B
+            "haldi" -> if (light) 0xFF8A5A00.toInt() else 0xFFE5A93C.toInt()
+            "indigo" -> if (light) 0xFF3B54C4.toInt() else 0xFF6C86FF.toInt()
+            "forest" -> if (light) 0xFF1F7A4C.toInt() else 0xFF45B376.toInt()
+            else -> if (light) 0xFFA8492F.toInt() else 0xFFC2664B.toInt()
         }
     }
 
     fun palette(c: Context): Palette = when (theme(c)) {
-        "light" -> Palette(0xFFFFFFFF, 0xFFF7F5F3, 0xFFEFEBE8, 0xFFDCD5D0, 0xFF1A1714, 0xFF6B625C, accentColor(c))
-        "dark" -> Palette(0xFF0E0E0E, 0xFF161616, 0xFF1F1F1F, 0xFF2C2C2C, 0xFFEDEDED, 0xFFA8A8A8, accentColor(c))
-        else -> Palette(0xFF000000, 0xFF0E0E0E, 0xFF161616, 0xFF242424, 0xFFF2F2F2, 0xFF9E9E9E, accentColor(c))
+        "light" -> Palette(0xFFFFFFFF.toInt(), 0xFFF7F5F3.toInt(), 0xFFEFEBE8.toInt(), 0xFFDCD5D0.toInt(), 0xFF1A1714.toInt(), 0xFF6B625C.toInt(), accentColor(c))
+        "dark" -> Palette(0xFF0E0E0E.toInt(), 0xFF161616.toInt(), 0xFF1F1F1F.toInt(), 0xFF2C2C2C.toInt(), 0xFFEDEDED.toInt(), 0xFFA8A8A8.toInt(), accentColor(c))
+        else -> Palette(0xFF000000.toInt(), 0xFF0E0E0E.toInt(), 0xFF161616.toInt(), 0xFF242424.toInt(), 0xFFF2F2F2.toInt(), 0xFF9E9E9E.toInt(), accentColor(c))
     }
 }
 
