@@ -108,7 +108,7 @@ private fun installedSuiteApps(context: Context): List<SuiteApp> {
         if (!ours || pkg == self) return@mapNotNull null
 
         val label = runCatching {
-            pm.getApplicationLabel(info.applicationInfo).toString()
+            pm.getApplicationLabel(info.applicationInfo!!).toString()
         }.getOrDefault(pkg.substringAfterLast('.'))
 
         SuiteApp(
