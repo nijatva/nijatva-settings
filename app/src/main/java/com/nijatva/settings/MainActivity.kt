@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -118,7 +119,7 @@ private fun TopBar(title: String, onBack: (() -> Unit)?) {
 }
 
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
-    this.then(androidx.compose.foundation.clickable(onClick = onClick))
+    this.then(Modifier.clickable(onClick = onClick))
 
 // ─────────────────────────────────────────────────────────────── screens
 
@@ -282,7 +283,7 @@ private fun PrivacyScreen() {
         }
         Divider()
         SettingRow(R.drawable.ic_grid, "Permission manager", "Har permission ka access") {
-            openSystem(ctx, Settings.ACTION_MANAGE_PERMISSIONS)
+            openSystem(ctx, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS)
         }
     }
 }
