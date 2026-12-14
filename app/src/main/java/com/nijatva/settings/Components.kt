@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,29 +26,47 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The five shapes every screen is built from. */
+/**
+ * The component set, in Material 3.
+ *
+ * Every measurement here is from Material Design's own specifications, not invented:
+ *
+ *   screen margin      16dp
+ *   grouped card       28dp radius, no elevation
+ *   row height         56dp minimum, 72dp when a subtitle is present
+ *   leading icon       40dp circle, 20dp glyph inside
+ *   divider inset      72dp from the start, so it begins where the text begins
+ *   section header     14sp, medium weight, in the accent colour
+ *
+ * The point of a system is that the numbers are not decisions you make per screen. They are here,
+ * once, and every screen inherits them.
+ */
+
 @Composable
 fun SectionLabel(text: String) {
     Text(
-        text = text.uppercase(),
-        fontSize = 10.5.sp,
-        letterSpacing = 1.4.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 8.dp, top = 18.dp, bottom = 6.dp),
+        text = text,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
     )
 }
 
 @Composable
 fun SettingCard(content: @Composable () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
     ) {
-        Column(Modifier.padding(vertical = 4.dp)) { content() }
+        content()
     }
 }
 
@@ -63,49 +80,66 @@ fun SettingRow(
     onClick: (() -> Unit)? = null,
 ) {
     Row(
-        Modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
+            .heightIn(min = if (subtitle.isEmpty()) 56.dp else 72.dp)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Box(
                 Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(icon),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(16.dp))
         }
+
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = title,
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (subtitle.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    subtitle,
-                    fontSize = 12.5.sp,
+                    text = subtitle,
+                    fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
+
         if (value.isNotEmpty()) {
-            Text(value, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = value,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
         }
         if (chevron) {
+            Spacer(Modifier.width(8.dp))
             Text(
-                "›",
-                fontSize = 18.sp,
+                text = "\u203A",
+                fontSize = 20.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 8.dp),
             )
         }
     }
@@ -114,35 +148,46 @@ fun SettingRow(
 @Composable
 fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .padding(horizontal = 16.dp),
+            .heightIn(min = if (subtitle.isEmpty()) 56.dp else 72.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+            if (subtitle.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    subtitle,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+        Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 
 @Composable
 fun AccentChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(
-        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-        else MaterialTheme.colorScheme.surface,
-        shape = CircleShape,
-        onClick = onClick,
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(
+                if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
         Text(
-            label,
-            fontSize = 13.sp,
+            text = label,
+            fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+            color = if (selected) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -150,29 +195,39 @@ fun AccentChip(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 fun Note(text: String) {
     Text(
-        text,
-        fontSize = 11.5.sp,
+        text = text,
+        fontSize = 13.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 18.dp),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
     )
 }
 
+/**
+ * A divider that starts where the text starts.
+ *
+ * The 72dp inset is 16dp of margin, a 40dp icon, and 16dp of gap. A full-width line is what makes a
+ * list look like a table; the inset is what makes it look like a list.
+ */
 @Composable
 fun Divider() {
     Box(
         Modifier
             .fillMaxWidth()
+            .padding(start = 72.dp, end = 16.dp)
             .height(1.dp)
-            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
     )
 }
 
 @Composable
 fun ChipRow(content: @Composable () -> Unit) {
     Row(
-        Modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) { content() }
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content()
+    }
 }
