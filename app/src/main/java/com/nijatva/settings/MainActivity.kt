@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class Screen(val title: String) {
     HOME("Settings"),
+    SYSTEM("All settings"),
     APPS("Nijatva apps"),
     APPEARANCE("Appearance"),
     DEFAULTS("Default apps"),
@@ -82,6 +83,16 @@ private fun SettingsRoot() {
             when (screen) {
                 Screen.HOME -> HomeScreen(themeTick) { screen = it }
                 Screen.APPS -> AppsScreen()
+                Screen.SYSTEM -> SystemScreen { target ->
+                    screen = when (target) {
+                        "apps" -> Screen.APPS
+                        "appearance" -> Screen.APPEARANCE
+                        "defaults" -> Screen.DEFAULTS
+                        "privacy" -> Screen.PRIVACY
+                        "diagnostics" -> Screen.DIAGNOSTICS
+                        else -> Screen.ABOUT
+                    }
+                }
                 Screen.APPEARANCE -> AppearanceScreen(themeTick) { themeTick++ }
                 Screen.DEFAULTS -> DefaultsScreen()
                 Screen.PRIVACY -> PrivacyScreen()
@@ -138,6 +149,16 @@ private fun HomeScreen(tick: Int, go: (Screen) -> Unit) {
             chevron = false,
             onClick = { go(Screen.ABOUT) },
         )
+    }
+
+    SectionLabel("Every setting")
+    SettingCard {
+        SettingRow(
+            R.drawable.ic_gear,
+            "All settings",
+            "Every screen this phone has, in one list",
+            "18",
+        ) { go(Screen.SYSTEM) }
     }
 
     SectionLabel("Nijatva")
