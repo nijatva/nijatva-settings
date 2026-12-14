@@ -33,10 +33,10 @@ import androidx.compose.ui.draw.scale
 object Motion {
 
     /** The press feedback: 4% smaller while held. Enough to feel, not enough to see. */
-    private const val PRESS_SCALE = 0.96f
+    const val PRESS_SCALE = 0.96f
 
     /** Fast enough to read as a response rather than an animation. */
-    private const val PRESS_DURATION = 90
+    const val PRESS_DURATION = 90
 
     /** How long a screen takes to replace another. */
     const val SCREEN_DURATION = 220
