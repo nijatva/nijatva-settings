@@ -2,6 +2,12 @@ package com.nijatva.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.ui.graphics.luminance
+import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -28,7 +34,7 @@ object Theme {
     private const val KEY_THEME = "theme"
     private const val KEY_ACCENT = "accent"
 
-    val THEMES = listOf("amoled", "dark", "light")
+    val THEMES = listOf("pixel", "amoled", "dark", "light")
     val ACCENTS = listOf("terracotta", "haldi", "indigo", "forest")
 
     private fun prefs(c: Context): SharedPreferences = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -63,22 +69,52 @@ object Theme {
 fun NijatvaTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val p = Theme.palette(ctx)
-    val scheme = if (Theme.theme(ctx) == "light") {
-        lightColorScheme(
-            primary = p.color(p.accent), onPrimary = Color.White,
+    val choice = Theme.theme(ctx)
+
+    // "pixel" takes its colours from the wallpaper through Material You. That is what makes a
+    // screen look like a Pixel: not the layout, the fact that the accent is the one the person
+    // already picked when they set their wallpaper.
+    //
+    // Material You is Android 12 and later. Below that there is no system palette to read, so the
+    // Nijatva palette follows the system's light or dark setting instead of pretending.
+    val systemDark = isSystemInDarkTheme()
+    val scheme = when {
+        choice == "pixel" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+            if (systemDark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+
+        choice == "pixel" ->
+            if (systemDark) nijatvaScheme(p, dark = true) else nijatvaScheme(p, dark = false)
+
+        choice == "light" -> nijatvaScheme(p, dark = false)
+        else -> nijatvaScheme(p, dark = true)
+    }
+    MaterialTheme(colorScheme = scheme, content = content)
+}
+
+/**
+ * The suite's own scheme, built from the tokens.
+ *
+ * onPrimary is measured, not assumed: white on a light accent is unreadable, and two of the four
+ * accents are light. Compose can tell us which it is.
+ */
+private fun nijatvaScheme(p: Palette, dark: Boolean): ColorScheme {
+    val accent = p.color(p.accent)
+    val onAccent = if (accent.luminance() > 0.5f) Color(0xFF101010) else Color.White
+    return if (dark) {
+        darkColorScheme(
+            primary = accent, onPrimary = onAccent,
             background = p.color(p.bg), onBackground = p.color(p.text),
             surface = p.color(p.surface), onSurface = p.color(p.text),
             surfaceVariant = p.color(p.surfaceContainer), onSurfaceVariant = p.color(p.muted),
             outline = p.color(p.outline),
         )
     } else {
-        darkColorScheme(
-            primary = p.color(p.accent), onPrimary = Color.White,
+        lightColorScheme(
+            primary = accent, onPrimary = onAccent,
             background = p.color(p.bg), onBackground = p.color(p.text),
             surface = p.color(p.surface), onSurface = p.color(p.text),
             surfaceVariant = p.color(p.surfaceContainer), onSurfaceVariant = p.color(p.muted),
             outline = p.color(p.outline),
         )
     }
-    MaterialTheme(colorScheme = scheme, content = content)
 }
