@@ -34,12 +34,12 @@ object Theme {
     private const val KEY_THEME = "theme"
     private const val KEY_ACCENT = "accent"
 
-    val THEMES = listOf("pixel", "amoled", "dark", "light")
+    val THEMES = listOf("pixel")
     val ACCENTS = listOf("terracotta", "haldi", "indigo", "forest")
 
     private fun prefs(c: Context): SharedPreferences = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun theme(c: Context): String = prefs(c).getString(KEY_THEME, "amoled") ?: "amoled"
+    fun theme(c: Context): String = prefs(c).getString(KEY_THEME, "pixel") ?: "pixel"
     fun accent(c: Context): String = prefs(c).getString(KEY_ACCENT, "terracotta") ?: "terracotta"
     fun setTheme(c: Context, v: String) = prefs(c).edit().putString(KEY_THEME, v).apply()
     fun setAccent(c: Context, v: String) = prefs(c).edit().putString(KEY_ACCENT, v).apply()
@@ -69,24 +69,19 @@ object Theme {
 fun NijatvaTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val p = Theme.palette(ctx)
-    val choice = Theme.theme(ctx)
 
-    // "pixel" takes its colours from the wallpaper through Material You. That is what makes a
-    // screen look like a Pixel: not the layout, the fact that the accent is the one the person
-    // already picked when they set their wallpaper.
+    // One theme, and it is the system's.
     //
-    // Material You is Android 12 and later. Below that there is no system palette to read, so the
-    // Nijatva palette follows the system's light or dark setting instead of pretending.
+    // Material You reads the palette the person already chose with their wallpaper. That is what
+    // makes a screen look like a Pixel — not a palette of ours that happens to be similar.
+    //
+    // Below Android 12 there is no system palette to read, so the Nijatva colours stand in. That
+    // is not a preference, it is the only thing available on those versions.
     val systemDark = isSystemInDarkTheme()
-    val scheme = when {
-        choice == "pixel" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (systemDark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-
-        choice == "pixel" ->
-            if (systemDark) nijatvaScheme(p, dark = true) else nijatvaScheme(p, dark = false)
-
-        choice == "light" -> nijatvaScheme(p, dark = false)
-        else -> nijatvaScheme(p, dark = true)
+    val scheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (systemDark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
+    } else {
+        nijatvaScheme(p, dark = systemDark)
     }
     MaterialTheme(colorScheme = scheme, content = content)
 }
