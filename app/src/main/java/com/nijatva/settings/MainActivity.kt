@@ -246,33 +246,42 @@ private fun HomeScreen(tick: Int, go: (Screen) -> Unit) {
 @Composable
 private fun AppearanceScreen(tick: Int, onChange: () -> Unit) {
     val ctx = LocalContext.current
-    val current = remember(tick) { Theme.theme(ctx) }
 
-    SectionLabel("Theme")
-    ChipRow {
-        Theme.THEMES.forEach { t ->
-            AccentChip(t.replaceFirstChar { it.uppercase() }, current == t) {
-                Theme.setTheme(ctx, t); onChange()
-            }
-        }
-    }
-
-    SectionLabel("Accent")
-    ChipRow {
-        Theme.ACCENTS.forEach { a ->
-            AccentChip(a.replaceFirstChar { it.uppercase() }, Theme.accent(ctx) == a) {
-                Theme.setAccent(ctx, a); onChange()
-            }
-        }
+    // The theme picker and the accent picker are gone.
+    //
+    // There is one theme now: the system's. Material You takes the palette from the wallpaper, so
+    // offering four accents of our own would be offering to override the choice the person already
+    // made. Below Android 12 the Nijatva colours stand in, because there is nothing else to read —
+    // that is a fallback, not a setting.
+    SectionLabel("Colours")
+    SettingCard {
+        SettingRow(
+            icon = R.drawable.ic_palette,
+            title = "From your wallpaper",
+            subtitle = "Android 12 and later. Change the wallpaper, and this app follows.",
+            chevron = false,
+        )
+        Divider()
+        SettingRow(
+            icon = R.drawable.ic_dark,
+            title = "Dark theme",
+            subtitle = "Follows the system setting",
+            value = if (Theme.theme(ctx) == "pixel") "System" else Theme.theme(ctx),
+            chevron = false,
+        )
     }
 
     SectionLabel("Preview")
     SettingCard {
-        SettingRow(R.drawable.ic_sun, "This is body text", "Caption text in muted colour", chevron = false)
+        SettingRow(R.drawable.ic_gear, "A row", "With a subtitle and a value", "Value") { }
         Divider()
-        SwitchRow("Example switch", "On state uses the accent", true) { }
+        SwitchRow("A switch", "Toggles something", checked = true, onChange = { })
     }
-    Note("Theme aur accent turant lagte hain — koi restart nahi.")
+
+    Note(
+        "The colours in this app come from your wallpaper. To change them, change the wallpaper " +
+            "or the accent colour in Android's own settings.",
+    )
 }
 
 @Composable
