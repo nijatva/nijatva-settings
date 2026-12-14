@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -80,7 +81,27 @@ private fun SettingsRoot() {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
-            when (screen) {
+            androidx.compose.animation.AnimatedContent(
+                targetState = screen,
+                transitionSpec = {
+                    // Short, and it moves in the direction the content does: forward pushes left,
+                    // back pushes right. A transition that ignores direction feels like a glitch.
+                    val forward = targetState.ordinal >= initialState.ordinal
+                    val enter = androidx.compose.animation.slideInHorizontally(
+                        animationSpec = androidx.compose.animation.core.tween(Motion.SCREEN_DURATION),
+                    ) { if (forward) it / 6 else -it / 6 } + androidx.compose.animation.fadeIn(
+                        animationSpec = androidx.compose.animation.core.tween(Motion.SCREEN_DURATION),
+                    )
+                    val exit = androidx.compose.animation.slideOutHorizontally(
+                        animationSpec = androidx.compose.animation.core.tween(Motion.SCREEN_DURATION),
+                    ) { if (forward) -it / 6 else it / 6 } + androidx.compose.animation.fadeOut(
+                        animationSpec = androidx.compose.animation.core.tween(Motion.SCREEN_DURATION),
+                    )
+                    enter togetherWith exit
+                },
+                label = "screen",
+            ) { current ->
+            when (current) {
                 Screen.HOME -> HomeScreen(themeTick) { screen = it }
                 Screen.APPS -> AppsScreen()
                 Screen.SYSTEM -> SystemScreen { target ->
@@ -98,6 +119,7 @@ private fun SettingsRoot() {
                 Screen.PRIVACY -> PrivacyScreen()
                 Screen.DIAGNOSTICS -> DiagnosticsScreen()
                 Screen.ABOUT -> AboutScreen()
+            }
             }
             Spacer(Modifier.height(32.dp))
         }
