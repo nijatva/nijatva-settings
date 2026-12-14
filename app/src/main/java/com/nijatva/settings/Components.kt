@@ -83,7 +83,7 @@ fun SettingRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = if (subtitle.isEmpty()) 56.dp else 72.dp)
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .then(if (onClick != null) Modifier.pressable { onClick() } else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
