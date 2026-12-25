@@ -68,20 +68,20 @@ object Theme {
 @Composable
 fun NijatvaTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
-    val p = Theme.palette(ctx)
 
     // One theme, and it is the system's.
     //
     // Material You reads the palette the person already chose with their wallpaper. That is what
-    // makes a screen look like a Pixel — not a palette of ours that happens to be similar.
+    // makes the suite feel like one system — not a palette of ours that happens to be similar.
     //
-    // Below Android 12 there is no system palette to read, so the Nijatva colours stand in. That
-    // is not a preference, it is the only thing available on those versions.
+    // Below Android 12 there is no system palette to read, so Material 3's own baseline stands in.
+    // Not the Nijatva palette: a phone that cannot do Material You should still look like Material,
+    // not like a third thing that is neither.
     val systemDark = isSystemInDarkTheme()
     val scheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (systemDark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
     } else {
-        nijatvaScheme(p, dark = systemDark)
+        NijatvaPalette.scheme(systemDark)
     }
     MaterialTheme(colorScheme = scheme, content = content)
 }
@@ -92,6 +92,12 @@ fun NijatvaTheme(content: @Composable () -> Unit) {
  * onPrimary is measured, not assumed: white on a light accent is unreadable, and two of the four
  * accents are light. Compose can tell us which it is.
  */
+/**
+ * The suite's own scheme. Dormant: nothing calls it now that the fallback is Material 3's
+ * baseline, and it is kept so the day the suite wants its own colours back, the four accents
+ * and the measured on-colour logic are still here rather than in a git history.
+ */
+@Suppress("unused")
 private fun nijatvaScheme(p: Palette, dark: Boolean): ColorScheme {
     val accent = p.color(p.accent)
     val onAccent = if (accent.luminance() > 0.5f) Color(0xFF101010) else Color.White
